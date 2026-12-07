@@ -23,10 +23,16 @@ module ChoreTiming (
     state_t current_state, next_state;
 
     logic started;
-    
+    logic second_period_expired;
+
     // Length of each timing period in seconds
     localparam logic [15:0] FIRST_PERIOD_SECONDS  = 16'd7;
     localparam logic [15:0] SECOND_PERIOD_SECONDS = 16'd5;
+
+    // The final tick arrives before the counter would reach the period length
+    assign second_period_expired =
+        (current_state == CHORE_SECOND_PERIOD) && one_second_tick &&
+        (timer == (SECOND_PERIOD_SECONDS - 16'd1));
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset)
@@ -51,7 +57,7 @@ module ChoreTiming (
             CHORE_SECOND_PERIOD:
                 if (chore_completed)
                     next_state = DONE_FOR_CURRENT_CYCLE;
-                else if (one_second_tick && timer == (SECOND_PERIOD_SECONDS - 16'd1))
+                else if (second_period_expired)
                     next_state = DONE_FOR_CURRENT_CYCLE;
 
             DONE_FOR_CURRENT_CYCLE:
@@ -95,8 +101,7 @@ module ChoreTiming (
             else if (current_state == CHORE_SECOND_PERIOD &&
                      chore_completed)
                 result <= 2;
-            else if (current_state == CHORE_SECOND_PERIOD &&
-                     one_second_tick && timer == 4)
+            else if (second_period_expired)
                 result <= 3;
         end
     end

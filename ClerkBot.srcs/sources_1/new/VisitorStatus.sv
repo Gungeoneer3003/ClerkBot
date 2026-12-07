@@ -44,6 +44,14 @@ module VisitorStatus (
 
     state_t current_state, next_state;
 
+    localparam logic [2:0] FIRST_ROOMMATE_ID = 3'd1;
+    localparam logic [2:0] LAST_ROOMMATE_ID  = 3'd5;
+    logic valid_roommate;
+
+    // Only the five assigned roommate IDs can advance past selection
+    assign valid_roommate = (roommate_select >= FIRST_ROOMMATE_ID) &&
+                            (roommate_select <= LAST_ROOMMATE_ID);
+
     always_ff @(posedge clk or posedge reset) begin
         if (reset)
             current_state <= VISITOR_IDLE;
@@ -63,7 +71,7 @@ module VisitorStatus (
             SELECT_ROOMMATE:
                 if (!visitor_mode)
                     next_state = VISITOR_IDLE;
-                else if (confirm)
+                else if (confirm && valid_roommate)
                     next_state = SET_GUEST_STATUS;
 
             SET_GUEST_STATUS:
@@ -91,10 +99,14 @@ module VisitorStatus (
         end
 
         else begin
-            if (current_state == SELECT_ROOMMATE && confirm)
+            // Latch the selection only when the state machine accepts it
+            if (current_state == SELECT_ROOMMATE &&
+                next_state == SET_GUEST_STATUS)
                 selected_roommate <= roommate_select;
 
-            if (current_state == SET_GUEST_STATUS && confirm) begin
+            // Write only on the save transition so leaving visitor mode wins
+            if (current_state == SET_GUEST_STATUS &&
+                next_state == STATUS_SAVED) begin
                 case (selected_roommate)
 
                     1:

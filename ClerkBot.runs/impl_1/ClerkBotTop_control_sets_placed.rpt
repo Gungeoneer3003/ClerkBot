@@ -1,0 +1,99 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Mon Dec  7 08:05:12 2026
+| Host         : Seer running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file ClerkBotTop_control_sets_placed.rpt
+| Design       : ClerkBotTop
+| Device       : xc7a35ti
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    21 |
+|    Minimum number of control sets                        |    21 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |    81 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    21 |
+| >= 0 to < 4        |     6 |
+| >= 4 to < 6        |     1 |
+| >= 6 to < 8        |     0 |
+| >= 8 to < 10       |     5 |
+| >= 10 to < 12      |     0 |
+| >= 12 to < 14      |     0 |
+| >= 14 to < 16      |     0 |
+| >= 16              |     9 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |               5 |            5 |
+| No           | No                    | Yes                    |              23 |           10 |
+| No           | Yes                   | No                     |             174 |           49 |
+| Yes          | No                    | No                     |               0 |            0 |
+| Yes          | No                    | Yes                    |              61 |           25 |
+| Yes          | Yes                   | No                     |               0 |            0 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------+---------------------------------------------------------------+---------------------------------------------+------------------+----------------+--------------+
+|  Clock Signal  |                         Enable Signal                         |               Set/Reset Signal              | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------+---------------------------------------------------------------+---------------------------------------------+------------------+----------------+--------------+
+|  clk_IBUF_BUFG | visitor_editor/guest_status[1]_i_1_n_0                        | reset_sync[1]                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | visitor_editor/guest_status[4]_i_1_n_0                        | reset_sync[1]                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | visitor_editor/guest_status[0]_i_1_n_0                        | reset_sync[1]                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | visitor_editor/guest_status[3]_i_1_n_0                        | reset_sync[1]                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | visitor_editor/guest_status[2]_i_1_n_0                        | reset_sync[1]                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG |                                                               | reset_sw_IBUF                               |                1 |              2 |         2.00 |
+|  clk_IBUF_BUFG |                                                               |                                             |                5 |              5 |         1.00 |
+|  clk_IBUF_BUFG | chore_controller/chore_workflow/E[0]                          | reset_sync[1]                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | chore_controller/chore_workflow/assigned_roommate_reg[0]_1[0] | reset_sync[1]                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | chore_controller/chore_workflow/assigned_roommate_reg[2][0]   | reset_sync[1]                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | chore_controller/chore_workflow/assigned_roommate_reg[0][0]   | reset_sync[1]                               |                2 |              8 |         4.00 |
+|  clk_IBUF_BUFG | chore_controller/chore_workflow/assigned_roommate_reg[0]_0[0] | reset_sync[1]                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | chore_controller/chore_timer/timer[15]_i_1_n_0                | reset_sync[1]                               |                6 |             16 |         2.67 |
+|  clk_IBUF_BUFG |                                                               | score_display/scan_count[0]_i_1_n_0         |                5 |             17 |         3.40 |
+|  clk_IBUF_BUFG |                                                               | keys[0].debounce/change_count[0]_i_1_n_0    |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG |                                                               | keys[1].debounce/change_count[0]_i_1__0_n_0 |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG |                                                               | keys[2].debounce/change_count[0]_i_1__1_n_0 |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG |                                                               | keys[3].debounce/change_count[0]_i_1__2_n_0 |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG |                                                               | keys[4].debounce/change_count[0]_i_1__3_n_0 |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG |                                                               | second_count[0]_i_1_n_0                     |                7 |             27 |         3.86 |
+|  clk_IBUF_BUFG |                                                               | reset_sync[1]                               |               21 |             51 |         2.43 |
++----------------+---------------------------------------------------------------+---------------------------------------------+------------------+----------------+--------------+
+
+

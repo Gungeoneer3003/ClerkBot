@@ -28,11 +28,15 @@ module ChoreState (
     input  logic reject,
     input  logic instant_finish,
     input  logic start,
-    input  logic chore_completed,
+    input  logic timing_done,
+    input  logic timing_completed,
 
     output logic [1:0] state,
-    output logic [7:0] score,
-    output logic [15:0] timer
+    output logic assignment_accepted,
+    output logic assignment_active,
+    output logic completion_accepted,
+    output logic penalty_accepted,
+    output logic start_timing
 );
 
     typedef enum logic [1:0] {
@@ -43,6 +47,7 @@ module ChoreState (
     } state_t;
 
     state_t current_state, next_state;
+    logic finishing_timed_chore;
 
     // State register
     always_ff @(posedge clk or posedge reset) begin
@@ -70,9 +75,8 @@ module ChoreState (
                     next_state = IN_PROGRESS;
 
             IN_PROGRESS:
-                if (chore_completed)
+                if (timing_done)
                     next_state = DONE_FOR_CYCLE;
-                // Add timer-expired condition here later
 
             DONE_FOR_CYCLE:
                 next_state = NOT_DONE_NOT_ASSIGNED;
@@ -82,29 +86,33 @@ module ChoreState (
         endcase
     end
 
-    // Score and timer
-    always_ff @(posedge clk or posedge reset) begin
-        if (reset) begin
-            score <= 0;
-            timer <= 0;
-        end
-        else begin
-            // Timer only runs while the chore is active
-            if (current_state == IN_PROGRESS)
-                timer <= timer + 1;
-            else
-                timer <= 0;
+    // Report outcomes on the same edge that commits the state transition
+    assign finishing_timed_chore = (current_state == IN_PROGRESS) &&
+                                  (next_state == DONE_FOR_CYCLE);
 
-            // Score changes only on the event transitions
-            if (current_state == NOT_DONE_ASSIGNED && reject)
-                score <= score + 1;
-            else if (current_state == NOT_DONE_ASSIGNED && instant_finish)
-                score <= score + 1;
-            else if (current_state == IN_PROGRESS && chore_completed)
-                score <= score + 1;
-        end
-    end
+    // Instant finish and either successful timed finish count as completion
+    assign completion_accepted = !reset &&
+        (((current_state == NOT_DONE_ASSIGNED) &&
+          (next_state == DONE_FOR_CYCLE)) ||
+         (finishing_timed_chore && timing_completed));
 
+    // Only rejecting an assignment or running out of time incurs a penalty
+    assign penalty_accepted = !reset &&
+        (((current_state == NOT_DONE_ASSIGNED) &&
+          (next_state == NOT_DONE_NOT_ASSIGNED)) ||
+         (finishing_timed_chore && !timing_completed));
+
+    // The top latches its selected IDs on the edge that assigns the chore
+    assign assignment_accepted = !reset &&
+                                 (current_state == NOT_DONE_NOT_ASSIGNED) &&
+                                 (next_state == NOT_DONE_ASSIGNED);
+
+    // Keep the assigned IDs visible through the done state
+    assign assignment_active = (current_state != NOT_DONE_NOT_ASSIGNED);
+
+    // Start the timer on the same clock edge that accepts the chore start
+    assign start_timing = !reset && (current_state == NOT_DONE_ASSIGNED) &&
+                          (next_state == IN_PROGRESS);
     assign state = current_state;
 
 endmodule
